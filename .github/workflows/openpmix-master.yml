@@ -1,0 +1,50 @@
+#  Test flux-pmix against openpmix master.
+#
+#  This is informational: its check is not among those branch
+#  protection requires, so a failure here does not block a merge.
+#  On a pull request it shows whether the change still works with the
+#  next openpmix.  Keep this job's name out of the required checks.
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+name: openpmix master
+jobs:
+  ci-checks:
+    runs-on: ubuntu-latest
+    env:
+      TAP_DRIVER_QUIET: 1
+      FLUX_TEST_TIMEOUT: 300
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        include:
+        - name: "el10 - server master / native client 4.2 ompi 5.0 (informational)"
+          image: "el10"
+          openpmix_server: "master"
+          openpmix_server_configure: "--enable-legacy-clients"
+          configure_args: "--with-pmix-server=/opt/openpmix-server"
+      fail-fast: false
+    name: ${{ matrix.name }}
+    steps:
+    - name: checkout
+      uses: actions/checkout@v7
+      with:
+       ref: ${{ github.event.pull_request.head.sha }}
+       fetch-depth: 0
+
+    - name: openpmix master commit
+      run: git ls-remote https://github.com/openpmix/openpmix refs/heads/master
+
+    - name: docker-run-checks
+      run: >
+        ./src/test/docker/docker-run-checks.sh
+        -j $(nproc)
+        -i ${{ matrix.image }}
+        --build-arg "OPENPMIX_SERVER=${{ matrix.openpmix_server }}"
+        --build-arg "OPENPMIX_SERVER_CONFIGURE=${{ matrix.openpmix_server_configure }}"
+        -- ${{ matrix.configure_args }}
+
+    - name: annotate errors
+      if: failure() || cancelled()
+      run: src/test/checks-annotate.sh
