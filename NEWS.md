@@ -1,3 +1,27 @@
+flux-pmix version 0.10.0 - 2026-12-10
+-------------------------------------
+
+## New Features
+
+ * plugin: add group construct/destruct (#176)
+ * plugin: answer queries about the job and its tasks (#180)
+ * Add basic communication mechanism for dynamic allocations via PMIx (#128)
+ * add clang-format-flux script from flux-core (#177)
+ * plugin: implement direct modex (#175)
+ * plugin: support fences over rank subset (#174)
+ * plugin: support openpmix-7.0.0rc2 (#171)
+ * plugin: add pmix.nomap option (#170)
+ * plugin: use flux-core jobdict shell plugin to implement barrier (#169)
+ * plugin: implement query callback (#168)
+ * plugin: populate `PMIX_APP_ARGV` and `PMIX_NSDIR` (#167)
+
+## Build/CI/Test/Documentation
+
+ * testsuite: adjust wireshark tests to pass on EL8 (#179)
+ * testsuite: fix direct modex tests on older servers (#178)
+ * testsuite: misc fixes and improvements (#173)
+ * testsuite: isolate tests from installed flux-pmix (#172)
+
 flux-pmix version 0.9.0 - 2026-11-04
 ------------------------------------
 
